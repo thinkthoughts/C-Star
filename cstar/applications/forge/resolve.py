@@ -1189,8 +1189,9 @@ def build_forge_blueprint(
     # ----- derived numerics --------------------------------------------------
     if dt is None:
         dt = cfl_dt(grid_kwargs, loaded_grid if loaded_grid is not None else grid)
-    # Match ROMSSimulation's time-step contract before emitting the blueprint.
-    ntimes = _whole_steps_for_duration(end_date - start_date, dt)
+    # Initial seed; effective dt can still change through run_time_overrides.
+    # Validate and recompute after those overrides are applied below.
+    ntimes = round((end_date - start_date).total_seconds() / dt)
     # v_sponge default = grid spacing (m) / 10 -- a caller (e.g. the wizard, restoring
     # a user override saved into a DomainSpec) may pass an explicit value instead.
     if v_sponge is None:
@@ -1382,6 +1383,12 @@ def build_forge_blueprint(
     )
     if current_run_time_overrides:
         _deep_merge(settings, current_run_time_overrides)
+    # Apply the runtime contract to the final effective dt, not the earlier
+    # seed. Preserve an explicit ntimes override, as ROMSSimulation does.
+    if "ntimes" not in current_run_time_overrides.get("time_stepping", {}):
+        settings["time_stepping"]["ntimes"] = _whole_steps_for_duration(
+            end_date - start_date, settings["time_stepping"]["dt"]
+        )
     # Recorded in the default composition, and checked against what generation
     # will write once the blueprint is built.
     explicit_overrides = copy.deepcopy(current_run_time_overrides)
