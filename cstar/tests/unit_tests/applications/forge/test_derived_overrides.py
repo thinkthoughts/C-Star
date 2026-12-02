@@ -99,6 +99,16 @@ class TestSplitModelSettings:
         assert "marbl" in compile_ov["cppdefs"]
 
 
+class TestTimeStepDivisibility:
+    def test_forge_rejects_fractional_step_window(self) -> None:
+        with pytest.raises(ValueError, match="must be divisible"):
+            _build(end_date=datetime(2012, 1, 2, 0, 10), dt=900.0)
+
+    def test_forge_resolves_integral_step_window(self) -> None:
+        cfg = _build(dt=900.0)
+        assert cfg.model_settings["time_stepping"]["ntimes"] == 96
+
+
 class TestResolverRefusesConflicts:
     def test_np_xi_override_that_contradicts_the_partitioning(self) -> None:
         with pytest.raises(ValueError, match="param.np_xi") as excinfo:
