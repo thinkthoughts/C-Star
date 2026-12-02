@@ -108,6 +108,18 @@ class TestTimeStepDivisibility:
         cfg = _build(dt=900.0)
         assert cfg.model_settings["time_stepping"]["ntimes"] == 96
 
+    def test_forge_validates_effective_dt_after_override(self) -> None:
+        with pytest.raises(ValueError, match="must be divisible"):
+            _build(dt=900.0, run_time_overrides={"time_stepping": {"dt": 1000.0}})
+
+    def test_forge_accepts_effective_dt_that_divides(self) -> None:
+        cfg = _build(
+            dt=1000.0,
+            run_time_overrides={"time_stepping": {"dt": 900.0}},
+        )
+        assert cfg.model_settings["time_stepping"]["dt"] == 900.0
+        assert cfg.model_settings["time_stepping"]["ntimes"] == 96
+
 
 class TestResolverRefusesConflicts:
     def test_np_xi_override_that_contradicts_the_partitioning(self) -> None:
