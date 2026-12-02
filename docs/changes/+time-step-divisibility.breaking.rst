@@ -1,2 +1,2 @@
 ROMS simulations now refuse requested run durations that are not an integral number of effective time steps (within 0.5 microseconds), instead of silently shortening the run.
-- Set a compatible ``end_date`` or ``time_stepping.dt``. Explicit ``time_stepping.ntimes`` overrides retain their existing behavior.
+- Forge blueprints and ``spinup_ramp`` workplans now check generated segments before model setup, so adjust incompatible dates or ``time_stepping.dt`` values before generation. Explicit ``time_stepping.ntimes`` overrides retain their existing behavior.
