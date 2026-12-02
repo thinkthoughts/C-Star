@@ -123,6 +123,7 @@ from cstar.applications.forge.source_registry import (
 )
 from cstar.base.utils import netcdf_format
 from cstar.roms.namelist import is_commit_hash, roms_version_from_ref
+from cstar.roms.simulation import _whole_steps_for_duration
 from cstar.roms.precheck import (
     AVERAGES_END_ON_MARBL_STEP_MIN_ROMS,
     is_whole_multiple,
@@ -1188,8 +1189,8 @@ def build_forge_blueprint(
     # ----- derived numerics --------------------------------------------------
     if dt is None:
         dt = cfl_dt(grid_kwargs, loaded_grid if loaded_grid is not None else grid)
-    # total_seconds, not .days: a sub-day run window must not round to ntimes == 0.
-    ntimes = round((end_date - start_date).total_seconds() / dt)
+    # Match ROMSSimulation's time-step contract before emitting the blueprint.
+    ntimes = _whole_steps_for_duration(end_date - start_date, dt)
     # v_sponge default = grid spacing (m) / 10 -- a caller (e.g. the wizard, restoring
     # a user override saved into a DomainSpec) may pass an explicit value instead.
     if v_sponge is None:
