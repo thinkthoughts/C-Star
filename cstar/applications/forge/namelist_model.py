@@ -1006,7 +1006,12 @@ def check_output_cadence(
     _check_output_periods_divisible_by_dt(canonical, cppdefs, schema=schema)
     _check_marbl_step_ceiling(canonical, cppdefs)
     messages = _output_period_drift_warnings(canonical, cppdefs, schema=schema)
-    if start_date is not None and end_date is not None and dt:
+    if (
+        start_date is not None
+        and end_date is not None
+        and end_date > start_date
+        and dt
+    ):
         canonical["time_stepping"]["ntimes"] = _whole_steps_for_duration(
             end_date - start_date, dt
         )
