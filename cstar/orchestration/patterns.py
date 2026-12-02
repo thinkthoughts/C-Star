@@ -420,16 +420,26 @@ def spinup_ramp(
     Returns
     -------
     Generated
+
+    Raises
+    ------
+    ValueError
+        If a segment has a nonpositive duration or a duration incompatible
+        with its requested dt (unless ntimes is explicitly overridden on
+        the step). Overrides in an external blueprint file are not inspected.
     """
     if any(duration <= timedelta(0) for duration, _ in ramp):
         msg = "every ramp duration must be positive"
         raise ValueError(msg)
     # An explicit ntimes in the base blueprint overrides the date-derived
     # step count at runtime, so keep the same exception here.
-    step_overrides = base.blueprint_overrides.get("namelist_overrides", {}).get(
-        "time_stepping", {}
+    namelist_overrides = base.blueprint_overrides.get("namelist_overrides")
+    time_stepping = (
+        namelist_overrides.get("time_stepping")
+        if isinstance(namelist_overrides, Mapping)
+        else None
     )
-    if "ntimes" not in step_overrides:
+    if not isinstance(time_stepping, Mapping) or "ntimes" not in time_stepping:
         for index, (duration, dt) in enumerate(ramp, start=1):
             try:
                 _whole_steps_for_duration(duration, dt)
