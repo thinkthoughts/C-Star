@@ -1383,9 +1383,17 @@ def build_forge_blueprint(
     )
     if current_run_time_overrides:
         _deep_merge(settings, current_run_time_overrides)
-    # Apply the runtime contract to the final effective dt, not the earlier
-    # seed. Preserve an explicit ntimes override, as ROMSSimulation does.
-    if "ntimes" not in current_run_time_overrides.get("time_stepping", {}):
+    # The emitted ROMS blueprint carries dates, but no ntimes override;
+    # ROMSSimulation will re-derive it. Reject Forge ntimes overrides rather
+    # than claim they survive into the actual model run.
+    if "ntimes" in current_run_time_overrides.get("time_stepping", {}):
+        raise ValueError(
+            "Forge run_time_overrides.time_stepping.ntimes is unsupported: "
+            "the generated ROMS run derives ntimes from dates and dt"
+        )
+    # Preserve Forge's existing pydantic date-order errors. The numerical
+    # check is only relevant after the run window has passed that validation.
+    if end_date > start_date:
         settings["time_stepping"]["ntimes"] = _whole_steps_for_duration(
             end_date - start_date, settings["time_stepping"]["dt"]
         )
