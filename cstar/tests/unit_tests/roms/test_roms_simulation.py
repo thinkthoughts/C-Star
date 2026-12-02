@@ -79,8 +79,8 @@ from cstar.roms.simulation import (
     IOLayout,
     ROMSSimulation,
     _join_workers,
-    _whole_steps_for_duration,
 )
+from cstar.roms.time_steps import _whole_steps_for_duration
 from cstar.system.manager import (
     DOCS_MACHINES_URL,
     SystemContext,
