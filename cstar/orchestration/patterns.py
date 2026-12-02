@@ -424,11 +424,17 @@ def spinup_ramp(
     if any(duration <= timedelta(0) for duration, _ in ramp):
         msg = "every ramp duration must be positive"
         raise ValueError(msg)
-    for index, (duration, dt) in enumerate(ramp, start=1):
-        try:
-            _whole_steps_for_duration(duration, dt)
-        except ValueError as exc:
-            raise ValueError(f"spinup_ramp segment {index}: {exc}") from exc
+    # An explicit ntimes in the base blueprint overrides the date-derived
+    # step count at runtime, so keep the same exception here.
+    step_overrides = base.blueprint_overrides.get("namelist_overrides", {}).get(
+        "time_stepping", {}
+    )
+    if "ntimes" not in step_overrides:
+        for index, (duration, dt) in enumerate(ramp, start=1):
+            try:
+                _whole_steps_for_duration(duration, dt)
+            except ValueError as exc:
+                raise ValueError(f"spinup_ramp segment {index}: {exc}") from exc
 
     windows: list[Window] = []
     cursor = start
