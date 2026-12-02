@@ -36,7 +36,7 @@ from cstar.orchestration.models import (
     Workplan,
 )
 from cstar.roms.outputs import RestartFile, restart_timestamp
-from cstar.roms.simulation import _whole_steps_for_duration
+from cstar.roms.time_steps import _whole_steps_for_duration
 
 if t.TYPE_CHECKING:
     from cstar.applications.core import EmittedBlueprint
