@@ -83,6 +83,7 @@ from cstar.roms.namelist import (
     namelist_schema_for_ref,
     roms_version_from_ref,
 )
+from cstar.roms.simulation import _whole_steps_for_duration
 from cstar.roms.precheck import NamelistConsistencyError as NamelistConsistencyError
 from cstar.roms.precheck import applies_to as _output_precheck_applies_to
 from cstar.roms.precheck import (
@@ -1004,8 +1005,9 @@ def check_output_cadence(
     _check_marbl_step_ceiling(canonical, cppdefs)
     messages = _output_period_drift_warnings(canonical, cppdefs, schema=schema)
     if start_date is not None and end_date is not None and dt:
-        seconds = (end_date - start_date).total_seconds()
-        canonical["time_stepping"]["ntimes"] = int(seconds // dt)
+        canonical["time_stepping"]["ntimes"] = _whole_steps_for_duration(
+            end_date - start_date, dt
+        )
         try:
             _check_output_written_in_window(
                 canonical, cppdefs, start_date=start_date, schema=schema
