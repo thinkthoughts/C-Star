@@ -318,6 +318,20 @@ class TestSpinupRamp:
         ] == [f"{(b - a).days:02d}:00:00" for a, b in windows]
         assert_golden("pac_ramp_then_months", generated)
 
+    def test_refuses_second_segment_before_creating_workplan(self) -> None:
+        ramp = [
+            (timedelta(days=1), 60.0),
+            (timedelta(days=1), 7.0),
+            (timedelta(days=2), 900.0),
+        ]
+        with pytest.raises(ValueError, match="segment 2.*must be divisible"):
+            spinup_ramp(BASE, ramp, start=dt(2012, 1, 1), prefix="spin")
+
+    def test_divisible_ramp_unchanged(self) -> None:
+        ramp = [(timedelta(days=1), 60.0), (timedelta(days=1), 900.0)]
+        generated = spinup_ramp(BASE, ramp, start=dt(2012, 1, 1), prefix="spin")
+        assert len(generated.steps) == 2
+
     def test_rejects_nonpositive_duration(self) -> None:
         with pytest.raises(ValueError, match="positive"):
             spinup_ramp(BASE, [(timedelta(0), 1.0)], start=dt(2012, 1, 1), prefix="s")
