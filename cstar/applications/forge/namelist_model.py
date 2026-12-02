@@ -989,7 +989,9 @@ def check_output_cadence(
     sections are translated through ``settings_cls``'s Cfg classes
     (:func:`canonical_output_sections_for_precheck`, which raises pydantic's
     ``ValidationError`` for a malformed section); ``dt`` and ``marbl_timestep``
-    already are the real Fortran keys.
+    already are the real Fortran keys. With dates, an incompatible run duration
+    raises ``ValueError`` and the count is derived from the dates and dt, not
+    from a stored Forge ``ntimes`` field (ROMS also derives this count).
     """
     dt = (settings.get("time_stepping") or {}).get("dt")
     canonical = canonical_output_sections_for_precheck(dict(settings), settings_cls)
