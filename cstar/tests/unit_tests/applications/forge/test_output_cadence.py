@@ -143,6 +143,23 @@ class TestResolverOutputCadence:
         assert cfg.model_settings["bgc"]["wrt_avg_dia"] is True
 
 
+@pytest.mark.parametrize("end_date", [datetime(2012, 1, 1), datetime(2011, 12, 31)])
+def test_invalid_window_defers_to_forge_date_validation(end_date):
+    """The output warning precheck must not supersede the executor's date error."""
+    from cstar.applications.forge.namelist_model import (
+        check_output_cadence,
+        run_time_settings_for_ref,
+    )
+
+    settings = _build(dt=900).model_settings
+    check_output_cadence(
+        settings,
+        settings_cls=run_time_settings_for_ref("0.15.0"),
+        start_date=datetime(2012, 1, 1),
+        end_date=end_date,
+    )
+
+
 class TestValidateRunTimeSectionsOutputCadence:
     def test_hourly_history_with_dt_960_is_reported(self):
         settings = {
