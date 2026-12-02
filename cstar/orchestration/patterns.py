@@ -36,6 +36,7 @@ from cstar.orchestration.models import (
     Workplan,
 )
 from cstar.roms.outputs import RestartFile, restart_timestamp
+from cstar.roms.simulation import _whole_steps_for_duration
 
 if t.TYPE_CHECKING:
     from cstar.applications.core import EmittedBlueprint
@@ -423,6 +424,11 @@ def spinup_ramp(
     if any(duration <= timedelta(0) for duration, _ in ramp):
         msg = "every ramp duration must be positive"
         raise ValueError(msg)
+    for index, (duration, dt) in enumerate(ramp, start=1):
+        try:
+            _whole_steps_for_duration(duration, dt)
+        except ValueError as exc:
+            raise ValueError(f"spinup_ramp segment {index}: {exc}") from exc
 
     windows: list[Window] = []
     cursor = start
