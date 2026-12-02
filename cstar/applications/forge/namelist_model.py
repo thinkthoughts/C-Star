@@ -83,7 +83,6 @@ from cstar.roms.namelist import (
     namelist_schema_for_ref,
     roms_version_from_ref,
 )
-from cstar.roms.time_steps import _whole_steps_for_duration
 from cstar.roms.precheck import NamelistConsistencyError as NamelistConsistencyError
 from cstar.roms.precheck import applies_to as _output_precheck_applies_to
 from cstar.roms.precheck import (
@@ -110,6 +109,8 @@ from cstar.roms.precheck import (
 from cstar.roms.precheck import (
     output_period_drift_warnings as _output_period_drift_warnings,
 )
+
+from cstar.roms.time_steps import _whole_steps_for_duration
 
 if TYPE_CHECKING:
     from collections.abc import (
