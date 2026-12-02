@@ -109,7 +109,6 @@ from cstar.roms.precheck import (
 from cstar.roms.precheck import (
     output_period_drift_warnings as _output_period_drift_warnings,
 )
-
 from cstar.roms.time_steps import _whole_steps_for_duration
 
 if TYPE_CHECKING:
