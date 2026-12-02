@@ -123,7 +123,7 @@ from cstar.applications.forge.source_registry import (
 )
 from cstar.base.utils import netcdf_format
 from cstar.roms.namelist import is_commit_hash, roms_version_from_ref
-from cstar.roms.simulation import _whole_steps_for_duration
+from cstar.roms.time_steps import _whole_steps_for_duration
 from cstar.roms.precheck import (
     AVERAGES_END_ON_MARBL_STEP_MIN_ROMS,
     is_whole_multiple,
