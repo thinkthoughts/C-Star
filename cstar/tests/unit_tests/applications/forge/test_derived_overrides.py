@@ -112,6 +112,18 @@ class TestTimeStepDivisibility:
         with pytest.raises(ValueError, match="must be divisible"):
             _build(dt=900.0, run_time_overrides={"time_stepping": {"dt": 1000.0}})
 
+    def test_forge_rejects_ntimes_override_not_propagated_to_roms(self) -> None:
+        with pytest.raises(ValueError, match="ntimes is unsupported"):
+            _build(run_time_overrides={"time_stepping": {"ntimes": 50}})
+
+    def test_forge_rejects_ntimes_override_even_if_window_is_inexact(self) -> None:
+        with pytest.raises(ValueError, match="ntimes is unsupported"):
+            _build(
+                end_date=datetime(2012, 1, 2, 0, 10),
+                dt=900.0,
+                run_time_overrides={"time_stepping": {"ntimes": 97}},
+            )
+
     def test_forge_accepts_effective_dt_that_divides(self) -> None:
         cfg = _build(
             dt=1000.0,
