@@ -128,7 +128,6 @@ from cstar.roms.precheck import (
     is_whole_multiple,
     marbl_step,
 )
-
 from cstar.roms.time_steps import _whole_steps_for_duration
 
 if TYPE_CHECKING:
