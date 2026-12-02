@@ -109,7 +109,6 @@ from cstar.roms.namelist import (
     namelist_schema_named,
 )
 from cstar.roms.outputs import EXTRACT_ROOT_NAME, OUTPUT_ROOT_NAME, restart_timestamp
-from cstar.roms.time_steps import _whole_steps_for_duration
 from cstar.roms.precheck import (
     NamelistConsistencyError,
     applies_to,
@@ -123,6 +122,7 @@ from cstar.roms.precheck import (
     check_output_written_in_window,
     output_period_drift_warnings,
 )
+from cstar.roms.time_steps import _whole_steps_for_duration
 from cstar.simulation import Simulation
 from cstar.system.manager import (
     DOCS_MACHINES_URL,
