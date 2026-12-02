@@ -38,4 +38,3 @@ def _whole_steps_for_duration(duration: timedelta, dt: float) -> int:
             f"duration={duration.total_seconds()} seconds"
         )
     return ntimes
-
